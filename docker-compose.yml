@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: smartexpiry
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d smartexpiry"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/smartexpiry
+      - MAIL_USERNAME=madjes2519@gmail.com
+      - MAIL_PASSWORD=ahon yrkv ujob udtz
+      - SECRET_KEY=smartexpiry-premium-secret-99
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
